@@ -93,6 +93,8 @@
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         th { text-align: left; border-bottom: 2px solid var(--primary-blue); padding: 10px 5px; color: var(--primary-blue); }
         td { padding: 10px 5px; border-bottom: 1px solid #eee; }
+        .item-name { font-weight: bold; }
+        .item-desc { font-size: 0.85em; color: #888; display: block; }
         .btn-submit { display: block; width: 100%; padding: 15px; background-color: var(--primary-blue); color: white; border: none; border-radius: 30px; font-size: 1.1em; cursor: pointer; font-weight: bold; margin-top: 20px; }
 
         /* 儀表板專用樣式 */
@@ -165,11 +167,36 @@
             <table>
                 <thead><tr><th>品項</th><th>單價</th><th>數量</th><th>小計</th></tr></thead>
                 <tbody>
-                    <tr class="menu-item" data-price="120"><td>經典牛肉堡</td><td>$120</td><td><input type="number" id="qty1" value="0" min="0" oninput="updateTotal()"></td><td class="subtotal">$0</td></tr>
-                    <tr class="menu-item" data-price="110"><td>酥脆雞腿堡</td><td>$110</td><td><input type="number" id="qty2" value="0" min="0" oninput="updateTotal()"></td><td class="subtotal">$0</td></tr>
-                    <tr class="menu-item" data-price="95"><td>田園蔬食捲</td><td>$95</td><td><input type="number" id="qty3" value="0" min="0" oninput="updateTotal()"></td><td class="subtotal">$0</td></tr>
-                    <tr class="menu-item" data-price="130"><td>黃金炸雞組</td><td>$130</td><td><input type="number" id="qty4" value="0" min="0" oninput="updateTotal()"></td><td class="subtotal">$0</td></tr>
-                    <tr class="menu-item" data-price="140"><td>舒肥雞沙拉</td><td>$140</td><td><input type="number" id="qty5" value="0" min="0" oninput="updateTotal()"></td><td class="subtotal">$0</td></tr>
+                    <tr class="menu-item" data-price="120">
+                        <td><span class="item-name">A. 敏捷牛肉堡</span><span class="item-desc">雙層牛肉、切達起司、特製洋蔥醬</span></td>
+                        <td>$120</td>
+                        <td><input type="number" id="qty1" value="0" min="0" oninput="updateTotal()" style="width: 50px; padding: 5px; border: 1px solid var(--primary-blue); border-radius: 5px;"></td>
+                        <td class="subtotal">$0</td>
+                    </tr>
+                    <tr class="menu-item" data-price="110">
+                        <td><span class="item-name">B. 噴射雞腿堡</span><span class="item-desc">去骨雞腿排、新鮮生菜、蜂蜜芥末</span></td>
+                        <td>$110</td>
+                        <td><input type="number" id="qty2" value="0" min="0" oninput="updateTotal()" style="width: 50px; padding: 5px; border: 1px solid var(--primary-blue); border-radius: 5px;"></td>
+                        <td class="subtotal">$0</td>
+                    </tr>
+                    <tr class="menu-item" data-price="95">
+                        <td><span class="item-name">C. 雲端蔬食捲</span><span class="item-desc">五穀捲餅、烤時蔬、低脂鷹嘴豆泥</span></td>
+                        <td>$95</td>
+                        <td><input type="number" id="qty3" value="0" min="0" oninput="updateTotal()" style="width: 50px; padding: 5px; border: 1px solid var(--primary-blue); border-radius: 5px;"></td>
+                        <td class="subtotal">$0</td>
+                    </tr>
+                    <tr class="menu-item" data-price="130">
+                        <td><span class="item-name">D. 硬體炸雞組</span><span class="item-desc">兩塊咔啦脆雞 (原味/辣味可選)</span></td>
+                        <td>$130</td>
+                        <td><input type="number" id="qty4" value="0" min="0" oninput="updateTotal()" style="width: 50px; padding: 5px; border: 1px solid var(--primary-blue); border-radius: 5px;"></td>
+                        <td class="subtotal">$0</td>
+                    </tr>
+                    <tr class="menu-item" data-price="140">
+                        <td><span class="item-name">E. 行政舒肥雞沙拉</span><span class="item-desc">低溫烹調雞胸肉、溫沙拉組合</span></td>
+                        <td>$140</td>
+                        <td><input type="number" id="qty5" value="0" min="0" oninput="updateTotal()" style="width: 50px; padding: 5px; border: 1px solid var(--primary-blue); border-radius: 5px;"></td>
+                        <td class="subtotal">$0</td>
+                    </tr>
                     <tr style="font-weight:bold; color:var(--soft-brown);"><td colspan="2">總金額</td><td colspan="2" id="grandTotal" style="text-align:right;">$0</td></tr>
                 </tbody>
             </table>
@@ -216,7 +243,7 @@
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(pageId).classList.add('active');
-        event.currentTarget.classList.add('active');
+        if (event) event.currentTarget.classList.add('active');
     }
 
     function updateTotal() {
@@ -258,10 +285,7 @@
         finally { loader.style.display = 'none'; }
     }
 
-    // 從 Google Sheets 獲取資料 (需 GAS 支援 doGet)
     async function fetchSheetData() {
-        // 注意：為了讓儀表板能讀取資料，您的 GAS 必須有 doGet 函式
-        // 如果您的 GAS 尚未設定 doGet，目前儀表板會顯示模擬數據供前端預覽
         try {
             const response = await fetch(GAS_URL + '?action=getData');
             const data = await response.json();
@@ -273,12 +297,11 @@
     }
 
     function renderDashboard(data) {
-        // 1. 更新統計數字
         document.getElementById('stat-orders').innerText = data.length;
         const totalAmount = data.reduce((sum, row) => sum + (parseInt(row.total) || 0), 0);
         document.getElementById('stat-amount').innerText = '$' + totalAmount;
         
-        const counts = [0,0,0,0,0]; // 各項餐點總數
+        const counts = [0,0,0,0,0]; 
         data.forEach(row => {
             counts[0] += parseInt(row.item01) || 0;
             counts[1] += parseInt(row.item02) || 0;
@@ -288,23 +311,25 @@
         });
         document.getElementById('stat-items').innerText = counts.reduce((a,b)=>a+b, 0);
 
-        // 2. 更新圓餅圖
         const ctx = document.getElementById('itemChart').getContext('2d');
         if (myChart) myChart.destroy();
         myChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['牛肉堡', '雞腿堡', '蔬食捲', '炸雞組', '沙拉'],
+                labels: ['敏捷牛肉堡', '噴射雞腿堡', '雲端蔬食捲', '硬體炸雞組', '行政舒肥沙拉'],
                 datasets: [{
                     label: '各餐點訂購總份數',
                     data: counts,
                     backgroundColor: ['#9eb1bb', '#a7b79d', '#b8a69a', '#d6b8b8', '#e5c1a7']
                 }]
             },
-            options: { responsive: true, plugins: { legend: { display: false } } }
+            options: { 
+                responsive: true, 
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
         });
 
-        // 3. 更新明細表格
         const tbody = document.getElementById('ordersTableBody');
         tbody.innerHTML = data.slice(-5).reverse().map(row => `
             <tr>
